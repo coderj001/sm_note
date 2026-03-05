@@ -3,6 +3,12 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "test": "node --test test/*.test.js"
+    "build": "mkdir -p dist && cp index.html dist/ && cp -r src dist/",
+    "test": "node --test test/*.test.js",
+    "lint": "eslint src/"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0",
+    "globals": "^15.0.0"
   }
 }
