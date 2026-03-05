@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>sm note</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f5f5f5;
+      color: #1a1a1a;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #fff;
+      border-bottom: 1px solid #e0e0e0;
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    header h1 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header nav {
+      display: flex;
+      gap: 0.5rem;
+      margin-left: auto;
+    }
+
+    header nav button {
+      background: none;
+      border: 1px solid #d0d0d0;
+      border-radius: 6px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.85rem;
+      cursor: pointer;
+      color: #444;
+    }
+
+    header nav button:hover { background: #f0f0f0; }
+
+    main { max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+    /* ── Editor section ── */
+    #editor-section {}
+
+    .mode-bar {
+      display: flex;
+      gap: 0.4rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .mode-btn {
+      background: none;
+      border: 1px solid #d0d0d0;
+      border-radius: 6px;
+      padding: 0.3rem 0.7rem;
+      font-size: 0.82rem;
+      cursor: pointer;
+      color: #555;
+    }
+
+    .mode-btn.active {
+      background: #1a1a1a;
+      color: #fff;
+      border-color: #1a1a1a;
+    }
+
+    .editor-panes {
+      display: flex;
+      gap: 1rem;
+    }
+
+    #note-textarea {
+      flex: 1;
+      width: 100%;
+      min-height: 320px;
+      padding: 0.9rem;
+      font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      border: 1px solid #d0d0d0;
+      border-radius: 8px;
+      resize: vertical;
+      background: #fff;
+    }
+
+    #note-textarea:focus { outline: none; border-color: #888; }
+
+    #preview-pane {
+      flex: 1;
+      min-height: 320px;
+      padding: 0.9rem;
+      border: 1px solid #d0d0d0;
+      border-radius: 8px;
+      background: #fff;
+      overflow-y: auto;
+      display: none;
+    }
+
+    /* Split mode */
+    .mode-split #note-textarea { display: block; }
+    .mode-split #preview-pane  { display: block; }
+
+    /* Preview mode */
+    .mode-preview #note-textarea { display: none; }
+    .mode-preview #preview-pane  { display: block; flex: unset; width: 100%; }
+
+    /* Edit mode (default) */
+    .mode-edit #note-textarea { display: block; width: 100%; }
+    .mode-edit #preview-pane  { display: none; }
+
+    .editor-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+
+    #save-btn {
+      background: #1a1a1a;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 0.5rem 1.25rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    #save-btn:hover { background: #333; }
+
+    #char-counter {
+      font-size: 0.8rem;
+      color: #888;
+    }
+
+    #char-counter.warning { color: #c00; font-weight: 600; }
+
+    #error-msg {
+      color: #c00;
+      font-size: 0.85rem;
+    }
+
+    /* ── View section ── */
+    #view-section { display: none; }
+
+    #view-section .view-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    #view-section .back-btn {
+      background: none;
+      border: 1px solid #d0d0d0;
+      border-radius: 6px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.85rem;
+      cursor: pointer;
+      color: #444;
+    }
+
+    #copy-url-btn {
+      background: #fff;
+      border: 1px solid #d0d0d0;
+      border-radius: 6px;
+      padding: 0.35rem 0.85rem;
+      font-size: 0.85rem;
+      cursor: pointer;
+      color: #444;
+    }
+
+    #copy-url-btn:hover { background: #f0f0f0; }
+
+    #rendered-content {
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 1.5rem 1.75rem;
+      max-width: 720px;
+      line-height: 1.7;
+    }
+
+    #rendered-content h1, #rendered-content h2, #rendered-content h3 {
+      margin: 1.2rem 0 0.5rem;
+    }
+
+    #rendered-content p { margin: 0.6rem 0; }
+    #rendered-content code {
+      background: #f0f0f0;
+      padding: 0.1em 0.3em;
+      border-radius: 3px;
+      font-size: 0.88em;
+    }
+
+    #rendered-content pre {
+      background: #f0f0f0;
+      padding: 0.8rem 1rem;
+      border-radius: 6px;
+      overflow-x: auto;
+    }
+
+    #rendered-content pre code { background: none; padding: 0; }
+
+    #rendered-content blockquote {
+      border-left: 3px solid #ccc;
+      padding-left: 1rem;
+      color: #555;
+      margin: 0.6rem 0;
+    }
+
+    #rendered-content ul, #rendered-content ol {
+      padding-left: 1.5rem;
+      margin: 0.5rem 0;
+    }
+
+    .error-view {
+      background: #fff3f3;
+      border: 1px solid #fcc;
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+      color: #c00;
+    }
+
+    /* ── Notes list section ── */
+    #list-section { display: none; }
+
+    #list-section h2 { margin-bottom: 1rem; font-size: 1.1rem; }
+
+    #notes-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    #notes-list li {
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    #notes-list .preview-text {
+      flex: 1;
+      font-size: 0.9rem;
+      color: #333;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #notes-list a {
+      font-size: 0.82rem;
+      color: #555;
+      text-decoration: none;
+      border: 1px solid #d0d0d0;
+      border-radius: 5px;
+      padding: 0.25rem 0.6rem;
+      white-space: nowrap;
+    }
+
+    #notes-list a:hover { background: #f0f0f0; }
+
+    #notes-list .delete-btn {
+      background: none;
+      border: 1px solid #fcc;
+      border-radius: 5px;
+      padding: 0.25rem 0.6rem;
+      font-size: 0.82rem;
+      cursor: pointer;
+      color: #c00;
+      white-space: nowrap;
+    }
+
+    #notes-list .delete-btn:hover { background: #fff3f3; }
+
+    .empty-state {
+      color: #888;
+      font-size: 0.9rem;
+      padding: 1.5rem 0;
+    }
+
+    /* ── Markdown preview content ── */
+    #preview-pane h1, #preview-pane h2, #preview-pane h3 { margin: 0.8rem 0 0.3rem; }
+    #preview-pane p { margin: 0.4rem 0; }
+    #preview-pane code {
+      background: #f0f0f0;
+      padding: 0.1em 0.3em;
+      border-radius: 3px;
+      font-size: 0.88em;
+    }
+    #preview-pane pre { background: #f0f0f0; padding: 0.6rem 0.8rem; border-radius: 5px; overflow-x: auto; }
+    #preview-pane pre code { background: none; padding: 0; }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .mode-split .editor-panes { flex-direction: column; }
+      main { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>sm note</h1>
+    <nav>
+      <button id="new-note-btn">New Note</button>
+      <button id="my-notes-btn">My Notes</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Editor section -->
+    <section id="editor-section">
+      <div class="mode-bar">
+        <button class="mode-btn active" data-mode="edit">Edit</button>
+        <button class="mode-btn" data-mode="split">Split</button>
+        <button class="mode-btn" data-mode="preview">Preview</button>
+      </div>
+      <div class="editor-panes mode-edit" id="editor-panes">
+        <textarea id="note-textarea" placeholder="Write your note in Markdown…" aria-label="Note content"></textarea>
+        <div id="preview-pane" aria-label="Markdown preview"></div>
+      </div>
+      <div class="editor-actions">
+        <button id="save-btn">Save Note</button>
+        <span id="char-counter">0 / 10,000</span>
+        <span id="error-msg" role="alert" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <!-- View section (shown when a note URL is open) -->
+    <section id="view-section" aria-label="Note view">
+      <div class="view-toolbar">
+        <button class="back-btn" id="back-btn">← New Note</button>
+        <button id="copy-url-btn">Copy URL</button>
+      </div>
+      <div id="rendered-content"></div>
+    </section>
+
+    <!-- Notes list section -->
+    <section id="list-section" aria-label="Saved notes">
+      <h2>My Notes</h2>
+      <ul id="notes-list"></ul>
+      <p class="empty-state" id="empty-state" style="display:none">No saved notes yet. Create one above!</p>
+    </section>
+  </main>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
