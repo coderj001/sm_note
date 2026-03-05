@@ -22,6 +22,7 @@ const newNoteBtn     = document.getElementById('new-note-btn');
 const myNotesBtn     = document.getElementById('my-notes-btn');
 const notesList      = document.getElementById('notes-list');
 const emptyState     = document.getElementById('empty-state');
+const loadingOverlay = document.getElementById('loading-overlay');
 const modeBtns       = document.querySelectorAll('.mode-btn');
 
 const MAX_CHARS = 10_000;
@@ -110,6 +111,7 @@ function routeByFragment() {
   const fragment = window.location.hash.slice(1);
 
   if (!fragment) {
+    loadingOverlay.classList.add('hidden');
     showSection('editor');
     return;
   }
@@ -123,10 +125,11 @@ function routeByFragment() {
     errDiv.className = 'error-view';
     errDiv.textContent = 'Invalid or empty note.';
     renderedContent.appendChild(errDiv);
-    return;
+  } else {
+    renderedContent.innerHTML = renderMarkdown(content);
   }
 
-  renderedContent.innerHTML = renderMarkdown(content);
+  loadingOverlay.classList.add('hidden');
 }
 
 // ── Copy URL ──────────────────────────────────────────────────────────────────
