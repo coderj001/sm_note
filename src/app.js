@@ -28,14 +28,16 @@ const MAX_CHARS = 10_000;
 
 // ── Section visibility ───────────────────────────────────────────────────────
 function showSection(which) {
-  editorSection.style.display = which === 'editor' ? '' : 'none';
-  viewSection.style.display   = which === 'view'   ? '' : 'none';
-  listSection.style.display   = which === 'list'   ? '' : 'none';
+  editorSection.style.display = which === 'editor' ? 'block' : 'none';
+  viewSection.style.display   = which === 'view'   ? 'block' : 'none';
+  listSection.style.display   = which === 'list'   ? 'block' : 'none';
 }
 
 // ── Markdown rendering ───────────────────────────────────────────────────────
 function renderMarkdown(content) {
-  return DOMPurify.sanitize(marked.parse(content));
+  // Normalize headings: insert space after # when immediately followed by text (e.g. #Header → # Header)
+  const normalized = content.replace(/^(#{1,6})([^ #\n])/gm, '$1 $2');
+  return DOMPurify.sanitize(marked.parse(normalized));
 }
 
 // ── Editor mode toggle ───────────────────────────────────────────────────────
